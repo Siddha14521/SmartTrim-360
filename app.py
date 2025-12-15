@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, Response
+from flask import Flask, request, render_template, Response, redirect, url_for
 import cv2
 import numpy as np
 import pickle
@@ -220,6 +220,36 @@ def upload_file():
 
     return render_template('upload.html', face_shape=face_shape, error=error, file_url=file_url)
 
+
+@app.route('/capture', methods=['POST'])
+def capture_and_recommend():
+    """Capture a single frame from the default camera, detect the face shape,
+    and redirect to the recommendations page for that shape."""
+    cap = cv2.VideoCapture(0)
+    if not cap.isOpened():
+        return render_template('real_time.html', error='Could not access camera')
+
+    ret, frame = cap.read()
+    cap.release()
+    if not ret:
+        return render_template('real_time.html', error='Could not read from camera')
+
+    rgb_image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_image)
+    detection_result = face_landmarker.detect(image)
+
+    if detection_result.face_landmarks:
+        # Use the first detected face
+        face_landmarks = detection_result.face_landmarks[0]
+        landmarks = [[lm.x, lm.y, lm.z] for lm in face_landmarks]
+        landmarks = np.array(landmarks)
+        face_features = calculate_face_features(landmarks)
+        face_shape_label = face_shape_model.predict([face_features])[0]
+        face_shape = get_face_shape_label(face_shape_label)
+        return redirect(url_for('recommendations', shape=face_shape))
+    else:
+        return render_template('real_time.html', error='No face detected. Please adjust your camera and try again.')
+
 @app.route('/uploads/<filename>')
 def uploaded_file(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
@@ -231,6 +261,60 @@ def video_feed():
 @app.route('/real_time')
 def real_time():
     return render_template('real_time.html')
+
+
+@app.route('/recommendations')
+def recommendations():
+    shape = request.args.get('shape')
+    if not shape:
+        return redirect(url_for('index'))
+
+    # Structured hairstyle recommendations for each face shape with men/women and image filenames
+    recommendations_map = {
+        'Heart': {
+            'men': [
+                {'id':'heart_m_1','title': 'Textured Crop', 'desc': 'Short textured cut that reduces forehead width and adds structure.', 'img':'hairstyles/heart_m_1.png'},
+                {'id':'heart_m_2','title': 'Side Part Pompadour', 'desc': 'Adds height and balances the chin with a stylish side sweep.', 'img':'hairstyles/heart_m_2.jpg'}
+            ],
+            'women': [
+                {'id':'heart_f_1','title': 'Side-swept Bangs', 'desc': 'Softens a wider forehead and highlights cheekbones.', 'img':'hairstyles/heart_f_1.jpg'},
+                {'id':'heart_f_2','title': 'Chin-length Bob', 'desc': 'Creates balance around the jaw and frames the face.', 'img':'hairstyles/heart_f_2.jpg'}
+            ]
+        },
+        'Oval': {
+            'men': [
+                {'id':'oval_m_1','title':'Classic Taper','desc':'Timeless tapered sides preserve your natural oval proportions.','img':'hairstyles/oval_m_1.jpg'},
+                {'id':'oval_m_2','title':'Slicked Back Undercut','desc':'Adds edge while keeping the face elongated and balanced.','img':'hairstyles/oval_m_2.jpg'}
+            ],
+            'women': [
+                {'id':'oval_f_1','title':'Blunt Bob','desc':'A sleek bob that emphasizes symmetry and proportion.','img':'hairstyles/oval_f_1.jpg'},
+                {'id':'oval_f_2','title':'Curtain Bangs','desc':'Frames the face and maintains the natural oval balance.','img':'hairstyles/oval_f_2.jpg'}
+            ]
+        },
+        'Round': {
+            'men': [
+                {'id':'round_m_1','title':'High Fade Quiff','desc':'Adds height and angles to visually lengthen the face.','img':'hairstyles/round_m_1.webp'},
+                {'id':'round_m_2','title':'Long Top with Side Part','desc':'Creates vertical lines and breaks circular symmetry.','img':'hairstyles/round_m_2.webp'}
+            ],
+            'women': [
+                {'id':'round_f_1','title':'Long Layers','desc':'Elongates the face and adds elegant movement.','img':'hairstyles/round_f_1.jpg'},
+                {'id':'round_f_2','title':'Asymmetrical Bob','desc':'Introduces angles to break roundness and add structure.','img':'hairstyles/round_f_2.jpg'}
+            ]
+        },
+        'Square': {
+            'men': [
+                {'id':'square_m_1','title':'Textured Fringe','desc':'Softens a strong jawline with a textured front.','img':'hairstyles/square_m_1.png'},
+                {'id':'square_m_2','title':'Short Pompadour','desc':'Adds height while keeping sides neat to soften angles.','img':'hairstyles/square_m_2.jpg'}
+            ],
+            'women': [
+                {'id':'square_f_1','title':'Wavy Lob','desc':'Keeps length to elongate the face and soften the jawline.','img':'hairstyles/square_f_1.jpg'},
+                {'id':'square_f_2','title':'Long Side Bangs','desc':'Creates diagonal lines that offset sharp angles.','img':'hairstyles/square_f_2.jpg'}
+            ]
+        }
+    }
+
+    recs = recommendations_map.get(shape, {'men':[], 'women':[]})
+    return render_template('recommendations.html', shape=shape, recs=recs)
 
 if __name__ == '__main__':
     app.run(debug=True)

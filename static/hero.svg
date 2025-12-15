@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0%" stop-color="#0b8a57" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#36c48a" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" rx="24" fill="url(#g)" />
+  <g transform="translate(120,140)">
+    <rect x="0" y="0" width="960" height="520" rx="16" fill="#fff" opacity="0.06" />
+    <g transform="translate(60,40)" fill="#fff">
+      <circle cx="120" cy="120" r="110" fill="#fff" opacity="0.12" />
+      <circle cx="420" cy="120" r="110" fill="#fff" opacity="0.08" />
+      <circle cx="270" cy="320" r="150" fill="#fff" opacity="0.06" />
+    </g>
+    <text x="80" y="120" fill="#ffffff" font-size="48" font-family="Inter, Arial" font-weight="700">SmartTrim 360</text>
+    <text x="80" y="180" fill="#ffffff" font-size="20" font-family="Inter, Arial">Find the best hairstyles for your face shape. Try it live with camera detection.</text>
+  </g>
+</svg>

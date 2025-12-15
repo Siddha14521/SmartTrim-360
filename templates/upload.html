@@ -113,6 +113,9 @@
             <!-- Display the face shape if detected -->
             {% if face_shape %}
                 <span class="face-shape">Face Shape: {{ face_shape }}</span>
+                <div style="text-align:center; margin-top:12px;">
+                    <a class="button primary" href="{{ url_for('recommendations') }}?shape={{ face_shape }}">Proceed</a>
+                </div>
             {% endif %}
             
             <!-- Display the error message if any -->

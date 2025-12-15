@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hairstyle Recommendations</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Hairstyles for {{ shape }} Face</h1>
+    <p class="tagline">Curated hairstyle options for <strong>{{ shape }}</strong> faces. Click any style to preview (preview feature will be implemented next).</p>
+
+    <section>
+      <h2>Men</h2>
+      <div class="card-grid">
+        {% for r in recs.men %}
+          <div class="hairstyle-card" data-id="{{ r.id }}" data-img="{{ url_for('static', filename=r.img) }}" data-title="{{ r.title }}" data-desc="{{ r.desc }}">
+            <img src="{{ url_for('static', filename=r.img) }}" alt="{{ r.title }}">
+            <h3>{{ r.title }}</h3>
+            <p>{{ r.desc }}</p>
+            <div class="card-actions">
+              <button class="button secondary" onclick="openPreview(this)">Preview</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section style="margin-top:28px;">
+      <h2>Women</h2>
+      <div class="card-grid">
+        {% for r in recs.women %}
+          <div class="hairstyle-card" data-id="{{ r.id }}" data-img="{{ url_for('static', filename=r.img) }}" data-title="{{ r.title }}" data-desc="{{ r.desc }}">
+            <img src="{{ url_for('static', filename=r.img) }}" alt="{{ r.title }}">
+            <h3>{{ r.title }}</h3>
+            <p>{{ r.desc }}</p>
+            <div class="card-actions">
+              <button class="button secondary" onclick="openPreview(this)">Preview</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div style="text-align:center; margin-top:28px;">
+      <a href="/real_time" class="button secondary">Try Again (Live)</a>
+      <a href="/upload" class="button secondary">Try With Photo</a>
+      <a href="/" class="button">Home</a>
+    </div>
+  </div>
+
+  <!-- Preview modal (placeholder) -->
+  <div id="previewModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <span class="close" onclick="closePreview()">&times;</span>
+      <h3 id="previewTitle"></h3>
+      <div class="preview-body">
+        <img id="previewImage" src="" alt="Preview" />
+        <div class="preview-text">
+          <p id="previewDesc"></p>
+          <p><em>Preview functionality will be implemented next — this will overlay the selected hairstyle on your detected face.</em></p>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:12px;">
+        <button class="button primary" id="downloadBtn">Download Image</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openPreview(button){
+      const card = button.closest('.hairstyle-card');
+      const img = card.getAttribute('data-img');
+      const title = card.getAttribute('data-title');
+      const desc = card.getAttribute('data-desc');
+      document.getElementById('previewTitle').innerText = title;
+      document.getElementById('previewDesc').innerText = desc;
+      document.getElementById('previewImage').src = img;
+      document.getElementById('previewModal').style.display = 'block';
+    }
+    function closePreview(){
+      document.getElementById('previewModal').style.display = 'none';
+    }
+    // Close modal on outside click
+    window.onclick = function(event){
+      const modal = document.getElementById('previewModal');
+      if(event.target === modal) closePreview();
+    }
+  </script>
+</body>
+</html>
